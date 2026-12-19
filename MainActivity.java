@@ -200,7 +200,59 @@ language.setOnClickListener(v -> {
         }
     }
 
-    private void handleVoice(String phrase) {
+ private void handleVoice(String phrase) {
+    phrase = phrase.toLowerCase().trim();
+
+    boolean all = phrase.contains("all")
+            || phrase.contains("sabhi")
+            || phrase.contains("सभी");
+
+    boolean on = phrase.contains("on")
+            || phrase.contains("चालू")
+            || phrase.contains("chalu")
+            || phrase.contains("jalao")
+            || phrase.contains("जलाओ");
+
+    boolean off = phrase.contains("off")
+            || phrase.contains("बंद")
+            || phrase.contains("band");
+
+    if (all && (on || off)) {
+        for (int i = 1; i <= 4; i++) {
+            sendLed(i, on);
+        }
+        return;
+    }
+
+    int id = -1;
+    String[] hindi = {"एक", "दो", "तीन", "चार"};
+
+    for (int i = 0; i < 4; i++) {
+        if (phrase.contains("led " + (i + 1))
+                || phrase.contains("light " + (i + 1))
+                || phrase.contains("लाइट " + hindi[i])
+                || phrase.contains("led " + hindi[i])
+                || phrase.contains("light " + hindi[i])) {
+            id = i + 1;
+            break;
+        }
+    }
+
+    if (id < 0) {
+        for (int i = 0; i < 4; i++) {
+            if (phrase.matches(".*\\b" + (i + 1) + "\\b.*")) {
+                id = i + 1;
+                break;
+            }
+        }
+    }
+
+    if (id > 0 && (on || off)) {
+        sendLed(id, on);
+    } else {
+        status.setText("Command samajh nahi aaya. Example: LED 1 ON");
+    }
+ }
         boolean all = phrase.contains("all") || phrase.contains("sabhi") || phrase.contains("सभी");
         boolean on = phrase.contains("on") || phrase.contains("चालू") || phrase.contains("jalao") || phrase.contains("जलाओ");
         boolean off = phrase.contains("off") || phrase.contains("बंद") || phrase.contains("band");
