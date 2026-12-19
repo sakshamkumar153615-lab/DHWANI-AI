@@ -23,6 +23,7 @@ public class MainActivity extends Activity {
     private static final int MIC_PERMISSION = 42;
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
     private EditText ipInput;
+    private boolean useEnglish = false;
     private TextView status, heard;
     private final String[] ledNames = {"LED 1", "LED 2", "LED 3", "LED 4"};
     private final int[] gpio = {27, 26, 25, 32};
