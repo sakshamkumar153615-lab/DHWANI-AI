@@ -20,11 +20,11 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-
-            - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-        with:
-          cmdline-tools-version: 12266719
+          
+      - name: Check Android SDK
+        run: |
+          echo "Android SDK: $ANDROID_HOME"
+          ls "$ANDROID_HOME"
 
       - name: Build APK
         run: |
