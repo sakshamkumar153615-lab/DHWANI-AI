@@ -68,7 +68,13 @@ public class MainActivity extends Activity {
         Button check = button("Check ESP32 connection");
         page.addView(check);
         check.setOnClickListener(v -> checkStatus());
+        Button language = button("Language: Hindi");
+page.addView(language);
 
+language.setOnClickListener(v -> {
+    useEnglish = !useEnglish;
+    language.setText(useEnglish ? "Language: English" : "Language: Hindi");
+});
         status = label("Status: Not checked");
         page.addView(status);
 
@@ -173,7 +179,8 @@ public class MainActivity extends Activity {
         try {
             Intent intent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
             intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
-            intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "hi-IN");
+            intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE,
+            useEnglish ? "en-IN" : "hi-IN");
             intent.putExtra(RecognizerIntent.EXTRA_PROMPT, "LED command boliye");
             startActivityForResult(intent, SPEECH_REQUEST);
         } catch (Exception e) {
