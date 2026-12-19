@@ -1,3 +1,4 @@
+
 name: Build Dhwani AI APK
 
 on:
@@ -11,7 +12,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout project
+      - name: Checkout
         uses: actions/checkout@v4
 
       - name: Set up Java
@@ -19,14 +20,22 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-          
-      - name: Check Android SDK
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Extract Android project
         run: |
-          echo "Android SDK: $ANDROID_HOME"
-          ls "$ANDROID_HOME"
+          unzip -q DhwaniAI_Android_Starter.zip -d project
+          PROJECT_DIR=$(dirname "$(find project -name settings.gradle -print -quit)")
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
 
       - name: Build APK
         run: |
+          cd "$PROJECT_DIR"
+          gradle wrapper --gradle-version 8.9
           chmod +x gradlew
           ./gradlew assembleDebug
 
@@ -34,4 +43,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: DhwaniAI-debug-apk
-          path: app/build/outputs/apk/debug/*.apk
+          path: project/**/app/build/outputs/apk/debug/*.apk
