@@ -31,9 +31,8 @@ public class MainActivity extends Activity {
     private final int[] gpio = {27, 26, 25, 32};
 
     @Override public void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        TextView ledTitle = label("Manual controls");
-        buildScreen();
+    super.onCreate(savedInstanceState);
+    buildScreen();
     }
 
     private void buildScreen() {
@@ -110,6 +109,7 @@ language.setOnClickListener(v -> {
         page.addView(sendMessage);
         sendMessage.setOnClickListener(v -> sendChatMessage());
         
+       TextView ledTitle = label("Manual controls");
         ledTitle.setTextSize(20);
         page.addView(ledTitle);
 
