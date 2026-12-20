@@ -25,11 +25,14 @@ public class MainActivity extends Activity {
     private EditText ipInput;
     private boolean useEnglish = false;
     private TextView status, heard;
+    private LinearLayout chatMessages;
+    private EditText chatInput;
     private final String[] ledNames = {"LED 1", "LED 2", "LED 3", "LED 4"};
     private final int[] gpio = {27, 26, 25, 32};
 
     @Override public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        TextView ledTitle = label("Manual controls");
         buildScreen();
     }
 
@@ -88,7 +91,25 @@ language.setOnClickListener(v -> {
         TextView hint = label("Try: “LED 1 on”, “light 2 off”, “sabhi light band”, “all lights on”.");
         page.addView(hint);
 
-        TextView ledTitle = label("Manual controls");
+                TextView chatTitle = label("Dhwani AI Chat");
+        chatTitle.setTextSize(20);
+        page.addView(chatTitle);
+
+        chatMessages = new LinearLayout(this);
+        chatMessages.setOrientation(LinearLayout.VERTICAL);
+        chatMessages.setPadding(10, 10, 10, 10);
+        chatMessages.setBackgroundColor(0xFFFFFFFF);
+        page.addView(chatMessages);
+
+        chatInput = new EditText(this);
+        chatInput.setHint("Type your message...");
+        chatInput.setSingleLine(true);
+        page.addView(chatInput);
+
+        Button sendMessage = button("Send");
+        page.addView(sendMessage);
+        sendMessage.setOnClickListener(v -> sendChatMessage());
+        
         ledTitle.setTextSize(20);
         page.addView(ledTitle);
 
@@ -253,28 +274,47 @@ language.setOnClickListener(v -> {
         status.setText("Command samajh nahi aaya. Example: LED 1 ON");
     }
  }
-        boolean all = phrase.contains("all") || phrase.contains("sabhi") || phrase.contains("सभी");
-        boolean on = phrase.contains("on") || phrase.contains("चालू") || phrase.contains("jalao") || phrase.contains("जलाओ");
-        boolean off = phrase.contains("off") || phrase.contains("बंद") || phrase.contains("band");
-        if (all && (on || off)) {
-            for (int i = 1; i <= 4; i++) sendLed(i, on);
-            return;
-        }
-        int id = -1;
-        String[] hindi = {"एक", "दो", "तीन", "चार"};
-        for (int i = 0; i < 4; i++) {
-            if (phrase.contains("led " + (i+1)) || phrase.contains("light " + (i+1)) ||
-                phrase.contains("लाइट " + hindi[i]) || phrase.contains("led " + hindi[i])) {
-                id = i + 1; break;
-            }
-        }
-        if (id < 0) {
-            for (int i = 0; i < 4; i++) if (phrase.matches(".*\\b" + (i+1) + "\\b.*")) { id = i+1; break; }
-        }
-        if (id > 0 && (on || off)) sendLed(id, on);
-        else status.setText("Command samajh nahi aaya. Example: LED 1 ON");
+           private void sendChatMessage() {
+        String message = chatInput.getText().toString().trim();
+
+        if (message.isEmpty()) return;
+
+        addChatMessage("You: " + message);
+        chatInput.setText("");
+
+        getChatReply(message);
     }
 
+    private void addChatMessage(String message) {
+        TextView text = new TextView(this);
+        text.setText(message);
+        text.setTextSize(16);
+        text.setPadding(12, 8, 12, 8);
+        chatMessages.addView(text);
+    }
+
+    private void getChatReply(String message) {
+        String phrase = message.toLowerCase().trim();
+
+        if (phrase.contains("hello") || phrase.contains("hi")
+                || phrase.contains("namaste")) {
+            addChatMessage("Dhwani AI: Namaste! Main Dhwani AI hoon.");
+            return;
+        }
+
+        if (phrase.contains("your name") || phrase.contains("who are you")) {
+            addChatMessage("Dhwani AI: Mera naam Dhwani AI hai!");
+            return;
+        }
+
+        if (phrase.contains("thank")) {
+            addChatMessage("Dhwani AI: Aapka swagat hai!");
+            return;
+        }
+
+        handleVoice(phrase);
+        addChatMessage("Dhwani AI: Command process karne ki koshish ki. Status check karein.");
+    }
     @Override public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
         if (requestCode == MIC_PERMISSION && grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) launchRecognizer();
