@@ -1,4 +1,3 @@
-
 name: Build Dhwani AI APK
 
 on:
@@ -26,21 +25,12 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Extract Android project
-        run: |
-          unzip -q DhwaniAI_Android_Starter.zip -d project
-          PROJECT_DIR=$(dirname "$(find project -name settings.gradle -print -quit)")
-          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
-
       - name: Build APK
-        run: |
-          cd "$PROJECT_DIR"
-          gradle wrapper --gradle-version 8.9
-          chmod +x gradlew
-          ./gradlew assembleDebug
+        run: gradle --no-daemon assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: DhwaniAI-debug-apk
-          path: project/**/app/build/outputs/apk/debug/*.apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
