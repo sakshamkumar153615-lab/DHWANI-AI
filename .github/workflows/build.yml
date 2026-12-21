@@ -27,7 +27,12 @@ jobs:
 
       - name: Build APK
         run: gradle --no-daemon assembleDebug
-
+        
+      - name: Check APK details
+        run: |
+          ls -lh app/build/outputs/apk/debug/
+          unzip -l app/build/outputs/apk/debug/app-debug.apk
+          
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
