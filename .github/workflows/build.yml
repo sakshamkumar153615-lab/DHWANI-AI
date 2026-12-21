@@ -33,6 +33,9 @@ jobs:
           ls -lh app/build/outputs/apk/debug/
           unzip -l app/build/outputs/apk/debug/app-debug.apk
           
+              - name: Verify Dhwani AI classes
+            run: |
+           unzip -p app/build/outputs/apk/debug/app-debug.apk classes2.dex | strings | grep -E 'MainActivity|Dhwani AI'  
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
